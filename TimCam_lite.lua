@@ -39,6 +39,7 @@ end
 ---@param newPos Vector3
 ---@param newRot Vector2
 function pings.timCam_sync(newPos,newRot)
+    avatar:store("timCam_Pos",newPos)
     if events.RENDER:getRegisteredCount("timCam_render") == 0 then
         events.render:register(timCam_render,"timCam_render")
         timCam.model:setPos(newPos*16)
@@ -51,6 +52,7 @@ end
 ---@param bool boolean
 ---@param newPos Vector3?
 function pings.timCam_toggle(bool,newPos)
+    avatar:store("timCam_Pos",nil)
     timCam.model:setVisible(bool and not host:isHost())
     events.render:remove("timCam_render")
     if bool and newPos then
