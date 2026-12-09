@@ -18,7 +18,7 @@ local timCam = {
     model = models.model.Freecam,
     resyncSpeed = 5,
 
-    punchEvent = function(plr) log(plr) end,
+    punchEvent = function(plr) particles:newParticle("minecraft:heart",models.model.Freecam:getPos()/16,vec(math.random(),math.random(),math.random())) end,
     hitBox = vec(0.5,0.5,0.5),
 
     offset = vec(2,0,0),
@@ -43,9 +43,9 @@ events.TICK:register(function ()
     local min,max = pos - timCam.hitBox,pos + timCam.hitBox
     for name,plr in pairs(world:getPlayers()) do
         local eyePos = plr:getPos():add(0,plr:getEyeHeight(),0)
-        local aabb,hitPos,side = raycast:aabb(eyePos,eyePos+plr:getLookDir(),{{min,max}})
-        if hitPos and player:getSwingTime() == 2 then
-            timCam.punchEvent(player,side)
+        local aabb,hitPos,side = raycast:aabb(eyePos,eyePos+plr:getLookDir()*5,{{min,max}})
+        if hitPos and plr:getSwingTime() == 2 then
+            timCam.punchEvent(plr,side)
         end
     end
     if timCam.offset and not enabled then
@@ -65,6 +65,7 @@ end)
 ---@param newPos Vector3
 ---@param newRot Vector2
 function pings.timCam_sync(newPos,newRot)
+    enabled = true
     timCam.model:setVisible(not host:isHost() or timCam.showForHost)
     pos = newPos
     rot = -newRot.xy_:add(0,180,0)
@@ -73,6 +74,7 @@ end
 ---@param bool boolean
 ---@param newPos Vector3?
 function pings.timCam_toggle(bool,newPos)
+    enabled = bool
     timCam.model:setVisible(bool and not host:isHost() or timCam.offset)
     if bool and newPos then
         timCam.model:setPos(newPos*16)
